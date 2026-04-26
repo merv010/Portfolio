@@ -1,20 +1,50 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import SectionWrapper from "@/components/ui/SectionWrapper";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Tag from "@/components/ui/Tag";
 import { projects, type Project } from "@/data/projects";
+import { softSpring } from "@/lib/motion";
 
 // ─── Project Card ─────────────────────────────────────────────────────────────
 
 function ProjectCard({ project, onClick, index }: { project: Project; onClick: () => void; index: number }) {
+  const reduceMotion = useReducedMotion();
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 180, damping: 24 });
+  const smoothY = useSpring(pointerY, { stiffness: 180, damping: 24 });
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [7, -7]);
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-7, 7]);
+  const sheenX = useTransform(smoothX, [-0.5, 0.5], [-26, 26]);
+  const sheenY = useTransform(smoothY, [-0.5, 0.5], [-18, 18]);
+
   const statusBadge = project.status === "ongoing"
     ? { label: "Ongoing", color: "var(--accent)" }
     : project.status === "archived"
     ? { label: "Archived", color: "var(--ink-faint)" }
     : null;
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (reduceMotion) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    pointerX.set((event.clientX - rect.left) / rect.width - 0.5);
+    pointerY.set((event.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const resetTilt = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
 
   return (
     <motion.article
@@ -22,7 +52,10 @@ function ProjectCard({ project, onClick, index }: { project: Project; onClick: (
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.5, delay: index * 0.07 }}
-      whileHover={{ y: -5 }}
+      whileHover={reduceMotion ? undefined : { y: -8 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetTilt}
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -33,6 +66,10 @@ function ProjectCard({ project, onClick, index }: { project: Project; onClick: (
         backgroundColor: "var(--card)",
         border: "1px solid var(--border)",
         boxShadow: "var(--shadow-sm)",
+        rotateX: reduceMotion ? 0 : rotateX,
+        rotateY: reduceMotion ? 0 : rotateY,
+        transformPerspective: 900,
+        transformStyle: "preserve-3d",
       }}
       onMouseEnter={(e) =>
         ((e.currentTarget as HTMLElement).style.boxShadow = "var(--shadow-md)")
@@ -46,6 +83,16 @@ function ProjectCard({ project, onClick, index }: { project: Project; onClick: (
         className="h-36 w-full flex items-center justify-center relative overflow-hidden"
         style={{ backgroundColor: "var(--bg-alt)" }}
       >
+        <motion.div
+          className="absolute -inset-16 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(196,149,106,0.24), transparent 58%)",
+            x: reduceMotion ? 0 : sheenX,
+            y: reduceMotion ? 0 : sheenY,
+          }}
+          aria-hidden="true"
+        />
         {/* Decorative grid pattern */}
         <svg
           className="absolute inset-0 w-full h-full opacity-20"
@@ -80,27 +127,27 @@ function ProjectCard({ project, onClick, index }: { project: Project; onClick: (
         )}
 
         {/* Project icon area */}
-        <span className="text-4xl opacity-30 group-hover:opacity-60 transition-opacity duration-300">
-          {project.tags[0] === "FPGA" ? "⚡" : project.tags[0] === "Robotics" ? "🤖" : project.tags[0] === "PCB Design" ? "🔊" : project.tags[0] === "RF Design" ? "📡" : project.tags[0] === "5G" ? "📡" : "🔬"}
-        </span>
+        <ProjectGlyph tag={project.tags[0]} />
 
         {/* Hover reveal */}
-        <div
+        <motion.div
           className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
           style={{ backgroundColor: "rgba(124, 54, 38, 0.06)" }}
         >
-          <span
+          <motion.span
+            whileHover={reduceMotion ? undefined : { scale: 1.04 }}
+            transition={softSpring}
             className="text-xs font-sans font-semibold px-4 py-1.5 rounded-full"
             style={{ backgroundColor: "var(--accent)", color: "#fff" }}
           >
             View Details
-          </span>
-        </div>
+          </motion.span>
+        </motion.div>
       </div>
 
       {/* Content */}
       <div className="p-5 flex flex-col gap-3 flex-1">
-        <div>
+        <motion.div style={{ transform: "translateZ(24px)" }}>
           <h3
             className="text-base font-sans font-semibold mb-1.5 group-hover:text-[var(--accent)] transition-colors duration-200"
             style={{ color: "var(--ink)" }}
@@ -113,16 +160,68 @@ function ProjectCard({ project, onClick, index }: { project: Project; onClick: (
           >
             {project.shortDescription}
           </p>
-        </div>
+        </motion.div>
 
         {/* Tags */}
-        <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
+        <motion.div className="flex flex-wrap gap-1.5 mt-auto pt-1" style={{ transform: "translateZ(18px)" }}>
           {project.tags.map((tag) => (
             <Tag key={tag} label={tag} />
           ))}
-        </div>
+        </motion.div>
       </div>
     </motion.article>
+  );
+}
+
+function ProjectGlyph({ tag }: { tag: string }) {
+  const reduceMotion = useReducedMotion();
+  const isSignal = tag === "RF Design" || tag === "5G";
+  const isBoard = tag === "FPGA" || tag === "PCB Design";
+
+  return (
+    <motion.svg
+      className="relative z-10 w-16 h-16 opacity-45 group-hover:opacity-75 transition-opacity duration-300"
+      viewBox="0 0 80 80"
+      fill="none"
+      aria-hidden="true"
+      animate={reduceMotion ? undefined : { y: [0, -3, 0] }}
+      transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+    >
+      {isBoard ? (
+        <>
+          <rect x="14" y="18" width="52" height="44" rx="5" stroke="var(--accent)" strokeWidth="2" fill="var(--card)" />
+          <rect x="30" y="30" width="20" height="18" rx="2" stroke="var(--ink)" strokeWidth="1.5" />
+          <path d="M22 28h8M50 38h10M24 52h16" stroke="var(--accent-warm)" strokeWidth="1.5" strokeLinecap="round" />
+          <motion.circle
+            cx="58"
+            cy="26"
+            r="3"
+            fill="var(--accent)"
+            animate={reduceMotion ? undefined : { opacity: [0.35, 1, 0.35] }}
+            transition={{ duration: 1.8, repeat: Infinity }}
+          />
+        </>
+      ) : isSignal ? (
+        <>
+          <path d="M24 56c12-22 20-22 32 0" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+          <path d="M16 48c16-30 32-30 48 0" stroke="var(--accent-warm)" strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
+          <circle cx="40" cy="58" r="4" fill="var(--accent)" />
+        </>
+      ) : (
+        <>
+          <circle cx="40" cy="38" r="17" stroke="var(--accent)" strokeWidth="2" fill="var(--card)" />
+          <path d="M40 21v-8M40 63v-8M23 38h-8M65 38h-8M28 26l-6-6M58 56l-6-6" stroke="var(--accent-warm)" strokeWidth="1.6" strokeLinecap="round" />
+          <motion.path
+            d="M31 39h18M40 30v18"
+            stroke="var(--ink)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            animate={reduceMotion ? undefined : { opacity: [0.35, 0.9, 0.35] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          />
+        </>
+      )}
+    </motion.svg>
   );
 }
 
@@ -195,9 +294,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             </defs>
             <rect width="100%" height="100%" fill="url(#modal-grid)" />
           </svg>
-          <span className="text-6xl opacity-30">
-            {project.tags[0] === "FPGA" ? "⚡" : project.tags[0] === "Robotics" ? "🤖" : project.tags[0] === "PCB Design" ? "🔊" : "🔬"}
-          </span>
+          <ProjectGlyph tag={project.tags[0]} />
           <span
             className="absolute bottom-3 left-4 text-xs font-sans px-2 py-0.5 rounded-full"
             style={{ backgroundColor: "var(--card)", color: "var(--ink-muted)" }}

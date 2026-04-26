@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import SectionWrapper from "@/components/ui/SectionWrapper";
 
 // ─── Edit your contact links here ───────────────────────────────────────────
 const email    = "mguneyhan27@gmail.com";
@@ -11,16 +10,6 @@ const cvFile   = "/cv-merve.pdf";                           // place CV in /publ
 // ─────────────────────────────────────────────────────────────────────────────
 
 const socialLinks = [
-  {
-    label: "Email",
-    href: `mailto:${email}`,
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-        <rect x="2" y="4" width="16" height="13" rx="2" />
-        <path d="M2 7l8 5 8-5" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
   {
     label: "LinkedIn",
     href: linkedin,
@@ -145,7 +134,7 @@ export default function Contact() {
               >
                 <span className="shrink-0">{icon}</span>
                 <span className="text-sm font-sans font-medium" style={{ color: "var(--ink)" }}>
-                  {label === "Email" ? email : label}
+                  {label === "Email" ? "Email me" : label}
                 </span>
                 <svg
                   className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity duration-200"
@@ -172,7 +161,7 @@ export default function Contact() {
           style={{ borderColor: "var(--border)" }}
         >
           <p className="text-sm font-sans" style={{ color: "var(--ink-faint)" }}>
-            &copy; {new Date().getFullYear()} Merve Güneyhan
+            &copy; {new Date().getFullYear()} Merve
           </p>
           <p className="text-sm font-sans italic" style={{ color: "var(--ink-faint)" }}>
             Built with curiosity, coffee, and a little bit of debugging.

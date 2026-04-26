@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import SectionWrapper from "@/components/ui/SectionWrapper";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -9,34 +9,50 @@ import { photos, type Photo } from "@/data/photos";
 
 // ─── Polaroid card ────────────────────────────────────────────────────────────
 
-function Polaroid({ photo, onClick }: { photo: Photo; onClick: () => void }) {
+function Polaroid({ photo, onClick, index }: { photo: Photo; onClick: () => void; index: number }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.button
-      initial={{ opacity: 0, y: 20, rotate: photo.rotation }}
-      whileInView={{ opacity: 1, y: 0, rotate: photo.rotation }}
+      initial={reduceMotion ? false : { opacity: 0, y: 24, rotate: photo.rotation, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, rotate: photo.rotation, scale: 1 }}
       viewport={{ once: true, margin: "-30px" }}
-      transition={{ duration: 0.55, type: "spring", stiffness: 80 }}
-      whileHover={{
-        y: -10,
-        rotate: 0,
-        scale: 1.04,
-        zIndex: 10,
-        transition: { duration: 0.25 },
-      }}
+      transition={{ duration: 0.55, type: "spring", stiffness: 85, delay: index * 0.04 }}
+      whileHover={
+        reduceMotion
+          ? undefined
+          : {
+              y: -12,
+              rotate: 0,
+              scale: 1.045,
+              zIndex: 10,
+              transition: { duration: 0.25 },
+            }
+      }
+      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       onClick={onClick}
       aria-label={`View photo: ${photo.alt}`}
-      className="relative flex flex-col items-center cursor-pointer focus-visible:outline-2 rounded-sm"
+      className="group relative flex flex-col items-center cursor-pointer focus-visible:outline-2 rounded-sm"
       style={{
         transformOrigin: "bottom center",
         willChange: "transform",
       }}
     >
+      <motion.span
+        className="absolute -top-3 left-1/2 z-10 h-6 w-16 -translate-x-1/2 rounded-[2px]"
+        style={{
+          backgroundColor: "rgba(196,149,106,0.32)",
+          border: "1px solid rgba(124,54,38,0.08)",
+          transform: `translateX(-50%) rotate(${photo.rotation > 0 ? -3 : 3}deg)`,
+        }}
+        aria-hidden="true"
+      />
       {/* Polaroid frame */}
       <div
-        className="rounded-sm overflow-hidden"
+        className="rounded-sm overflow-hidden relative"
         style={{
           backgroundColor: "#fefefe",
-          boxShadow: "0 4px 16px rgba(42,31,26,0.15), 0 1px 4px rgba(42,31,26,0.08)",
+          boxShadow: "0 8px 22px rgba(42,31,26,0.16), 0 1px 4px rgba(42,31,26,0.08)",
           padding: "10px 10px 36px 10px",
         }}
       >
@@ -49,8 +65,18 @@ function Polaroid({ photo, onClick }: { photo: Photo; onClick: () => void }) {
             src={photo.src}
             alt={photo.alt}
             fill
-            className="object-cover"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
             sizes="192px"
+          />
+          <motion.div
+            className="absolute inset-0 opacity-0 group-hover:opacity-100"
+            style={{
+              background:
+                "linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.34) 42%, transparent 62%)",
+            }}
+            animate={reduceMotion ? undefined : { x: ["-100%", "100%"] }}
+            transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 1.7, ease: "easeInOut" }}
+            aria-hidden="true"
           />
 
           {/* Hover overlay */}
@@ -89,6 +115,8 @@ function Polaroid({ photo, onClick }: { photo: Photo; onClick: () => void }) {
 // ─── Lightbox ─────────────────────────────────────────────────────────────────
 
 function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <AnimatePresence>
       <motion.div
@@ -100,9 +128,9 @@ function Lightbox({ photo, onClose }: { photo: Photo; onClose: () => void }) {
         style={{ backgroundColor: "rgba(42,31,26,0.75)", backdropFilter: "blur(6px)" }}
       >
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
+          initial={reduceMotion ? { opacity: 0 } : { scale: 0.9, opacity: 0, rotate: -1 }}
           animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.95, opacity: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { scale: 0.95, opacity: 0, rotate: 1 }}
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
           onClick={(e) => e.stopPropagation()}
           className="relative rounded-sm overflow-hidden"
@@ -172,8 +200,8 @@ export default function Photography() {
 
         {/* Polaroid grid */}
         <div className="flex flex-wrap justify-center gap-6 sm:gap-8 lg:gap-10 py-4">
-          {photos.map((photo) => (
-            <Polaroid key={photo.id} photo={photo} onClick={() => setSelected(photo)} />
+          {photos.map((photo, i) => (
+            <Polaroid key={photo.id} photo={photo} index={i} onClick={() => setSelected(photo)} />
           ))}
         </div>
 

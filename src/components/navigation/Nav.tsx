@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion, useScroll, useSpring } from "framer-motion";
 
 const navLinks = [
   { label: "About",        href: "#about" },
@@ -16,6 +16,9 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen]         = useState(false);
   const [active, setActive]     = useState("");
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -42,7 +45,7 @@ export default function Nav() {
   const handleLinkClick = (href: string) => {
     setOpen(false);
     const el = document.querySelector(href);
-    el?.scrollIntoView({ behavior: "smooth" });
+    el?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   return (
@@ -50,8 +53,8 @@ export default function Nav() {
       <motion.nav
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 sm:px-10 h-16"
+        transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : 0.2 }}
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-end md:justify-center px-6 sm:px-10 h-16"
         style={{
           backgroundColor: scrolled ? "rgba(250, 247, 242, 0.92)" : "transparent",
           backdropFilter: scrolled ? "blur(12px)" : "none",
@@ -60,16 +63,6 @@ export default function Nav() {
         }}
         aria-label="Main navigation"
       >
-        {/* Logo / name */}
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="text-sm font-sans font-semibold tracking-tight"
-          style={{ color: "var(--ink)" }}
-          aria-label="Scroll to top"
-        >
-          merve<span style={{ color: "var(--accent)" }}>.</span>
-        </button>
-
         {/* Desktop links */}
         <ul className="hidden md:flex items-center gap-8" role="list">
           {navLinks.map(({ label, href }) => {
@@ -120,6 +113,16 @@ export default function Nav() {
           />
         </button>
       </motion.nav>
+
+      <motion.div
+        className="fixed top-16 left-0 right-0 z-50 h-px origin-left"
+        style={{
+          scaleX: reduceMotion ? 0 : scaleX,
+          backgroundColor: "var(--accent-warm)",
+          opacity: scrolled ? 0.75 : 0,
+        }}
+        aria-hidden="true"
+      />
 
       {/* Mobile drawer */}
       <AnimatePresence>

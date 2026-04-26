@@ -1,12 +1,28 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 
 // Individual SVG desk objects — each exported so Hero can place them
 // All drawn as minimal line-art in the brand palette
 
 export function CoffeeCup({ className = "" }: { className?: string }) {
+  const reduceMotion = useReducedMotion();
+  const steamTransition = (delay: number) =>
+    reduceMotion
+      ? {}
+      : {
+          y: [-2, -10],
+          opacity: [0, 0.75, 0],
+          pathLength: [0.2, 1],
+          transition: {
+            duration: 2.6,
+            delay,
+            repeat: Infinity,
+            ease: "easeInOut" as const,
+          },
+        };
+
   return (
     <svg
       className={className}
@@ -16,9 +32,30 @@ export function CoffeeCup({ className = "" }: { className?: string }) {
       aria-hidden="true"
     >
       {/* Steam */}
-      <path d="M30 14 Q28 9 30 4" stroke="var(--accent-warm)" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M40 12 Q38 7 40 2" stroke="var(--accent-warm)" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M50 14 Q48 9 50 4" stroke="var(--accent-warm)" strokeWidth="1.5" strokeLinecap="round" />
+      <motion.path
+        d="M30 14 Q27 9 30 4"
+        stroke="var(--accent-warm)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        initial={reduceMotion ? false : { opacity: 0, pathLength: 0.2 }}
+        animate={steamTransition(0)}
+      />
+      <motion.path
+        d="M40 12 Q37 7 40 2"
+        stroke="var(--accent-warm)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        initial={reduceMotion ? false : { opacity: 0, pathLength: 0.2 }}
+        animate={steamTransition(0.5)}
+      />
+      <motion.path
+        d="M50 14 Q47 9 50 4"
+        stroke="var(--accent-warm)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        initial={reduceMotion ? false : { opacity: 0, pathLength: 0.2 }}
+        animate={steamTransition(1)}
+      />
       {/* Cup body */}
       <path d="M18 22 L24 62 H56 L62 22 Z" stroke="var(--ink)" strokeWidth="1.8" fill="var(--card)" strokeLinejoin="round" />
       {/* Handle */}
@@ -32,6 +69,8 @@ export function CoffeeCup({ className = "" }: { className?: string }) {
 }
 
 export function CircuitBoard({ className = "" }: { className?: string }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <svg
       className={className}
@@ -48,7 +87,14 @@ export function CircuitBoard({ className = "" }: { className?: string }) {
       <path d="M20 60 H40 V40 H50" stroke="var(--accent)" strokeWidth="1" />
       <path d="M70 20 V40" stroke="var(--accent)" strokeWidth="1" />
       {/* Vias */}
-      <circle cx="50" cy="40" r="3" fill="var(--accent)" />
+      <motion.circle
+        cx="50"
+        cy="40"
+        r="3"
+        fill="var(--accent)"
+        animate={reduceMotion ? undefined : { opacity: [0.45, 1, 0.45] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+      />
       <circle cx="20" cy="20" r="3" fill="var(--accent)" />
       <circle cx="80" cy="60" r="3" fill="var(--accent)" />
       <circle cx="70" cy="20" r="3" fill="var(--accent)" />
@@ -93,6 +139,8 @@ export function Camera({ className = "" }: { className?: string }) {
 }
 
 export function FPGABoard({ className = "" }: { className?: string }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <svg
       className={className}
@@ -115,9 +163,33 @@ export function FPGABoard({ className = "" }: { className?: string }) {
         <line key={`rp${y}`} x1="78" y1={y} x2="84" y2={y} stroke="var(--accent-warm)" strokeWidth="0.8" />
       ))}
       {/* LEDs */}
-      <circle cx="16" cy="20" r="3" fill="#00e060" opacity="0.8" />
-      <circle cx="16" cy="30" r="3" fill="#00e060" opacity="0.5" />
-      <circle cx="16" cy="40" r="3" fill="#e06000" opacity="0.7" />
+      <motion.circle
+        cx="16"
+        cy="20"
+        r="3"
+        fill="#00e060"
+        opacity="0.8"
+        animate={reduceMotion ? undefined : { opacity: [0.35, 0.9, 0.35] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.circle
+        cx="16"
+        cy="30"
+        r="3"
+        fill="#00e060"
+        opacity="0.5"
+        animate={reduceMotion ? undefined : { opacity: [0.8, 0.3, 0.8] }}
+        transition={{ duration: 2.3, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.circle
+        cx="16"
+        cy="40"
+        r="3"
+        fill="#e06000"
+        opacity="0.7"
+        animate={reduceMotion ? undefined : { opacity: [0.25, 0.75, 0.25] }}
+        transition={{ duration: 2.9, repeat: Infinity, ease: "easeInOut" }}
+      />
       {/* USB port */}
       <rect x="96" y="32" width="14" height="10" rx="2" stroke="var(--accent-warm)" strokeWidth="1" fill="#0d2218" />
       {/* 7-seg */}
@@ -154,6 +226,8 @@ export function Notebook({ className = "" }: { className?: string }) {
 }
 
 export function Oscilloscope({ className = "" }: { className?: string }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <svg
       className={className}
@@ -174,13 +248,23 @@ export function Oscilloscope({ className = "" }: { className?: string }) {
         <line key={`v${x}`} x1={x} y1="16" x2={x} y2="60" stroke="#1a3a1a" strokeWidth="0.5" />
       ))}
       {/* Waveform */}
-      <path
+      <motion.path
         d="M18 38 L30 38 L30 22 L46 22 L46 54 L62 54 L62 22 L78 22 L78 38 L86 38"
         stroke="#00e060"
         strokeWidth="1.5"
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
+        initial={reduceMotion ? false : { pathLength: 0, opacity: 0.4 }}
+        animate={
+          reduceMotion
+            ? undefined
+            : {
+                pathLength: [0.15, 1, 0.15],
+                opacity: [0.45, 1, 0.45],
+              }
+        }
+        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
       />
       {/* Knobs */}
       <circle cx="96" cy="24" r="6" stroke="var(--ink)" strokeWidth="1.2" fill="var(--bg-alt)" />
@@ -199,15 +283,45 @@ type ParallaxObjectProps = {
   children: React.ReactNode;
   speed?: number; // multiplier for parallax depth
   className?: string;
+  floatDelay?: number;
+  rotate?: number;
 };
 
-export function ParallaxObject({ children, speed = 0.15, className = "" }: ParallaxObjectProps) {
+export function ParallaxObject({
+  children,
+  speed = 0.15,
+  className = "",
+  floatDelay = 0,
+  rotate = 0,
+}: ParallaxObjectProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
+  const reduceMotion = useReducedMotion();
   const y = useTransform(scrollY, [0, 600], [0, 600 * speed]);
 
   return (
-    <motion.div ref={ref} style={{ y }} className={`absolute pointer-events-none select-none ${className}`}>
+    <motion.div
+      ref={ref}
+      style={{ y: reduceMotion ? 0 : y }}
+      className={`absolute pointer-events-none select-none ${className}`}
+      initial={reduceMotion ? false : { opacity: 0, scale: 0.96, rotate }}
+      animate={
+        reduceMotion
+          ? { opacity: 1 }
+          : {
+              opacity: 1,
+              scale: 1,
+              rotate: [rotate, rotate + 1.6, rotate - 1.2, rotate],
+              x: [0, 5, -3, 0],
+            }
+      }
+      transition={{
+        opacity: { duration: 0.6, delay: floatDelay },
+        scale: { duration: 0.6, delay: floatDelay },
+        rotate: { duration: 7 + floatDelay, repeat: Infinity, ease: "easeInOut" },
+        x: { duration: 8 + floatDelay, repeat: Infinity, ease: "easeInOut" },
+      }}
+    >
       {children}
     </motion.div>
   );

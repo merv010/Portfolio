@@ -3,9 +3,9 @@ import "./globals.css";
 
 // ─── SEO Metadata — edit here ────────────────────────────────────────────────
 export const metadata: Metadata = {
-  title: "Merve Güneyhan — Mechatronics & Microelectronics Engineer",
+  title: "Merve — Mechatronics & Microelectronics Engineer",
   description:
-    "Personal portfolio of Merve Güneyhan — Mechatronics Engineering graduate and MSc Microelectronics & Microsystems student. FPGA, embedded systems, PCB design, and creative engineering.",
+    "Personal portfolio of Merve — Mechatronics Engineering graduate and MSc Microelectronics & Microsystems student. FPGA, embedded systems, PCB design, and creative engineering.",
   keywords: [
     "mechatronics",
     "microelectronics",
@@ -16,21 +16,21 @@ export const metadata: Metadata = {
     "robotics",
     "portfolio",
     "engineer",
-    "Merve Güneyhan",
+    "Merve",
   ],
-  authors: [{ name: "Merve Güneyhan" }],
-  creator: "Merve Güneyhan",
+  authors: [{ name: "Merve" }],
+  creator: "Merve",
   openGraph: {
     type: "website",
     locale: "en_GB",
-    title: "Merve Güneyhan — Engineer & Maker",
+    title: "Merve — Engineer & Maker",
     description:
       "Mechatronics engineer exploring microelectronics, FPGA, embedded systems, and creative technology.",
-    siteName: "Merve Güneyhan Portfolio",
+    siteName: "Merve's Portfolio",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Merve Güneyhan — Engineer & Maker",
+    title: "Merve — Engineer & Maker",
     description:
       "Mechatronics engineer exploring microelectronics, FPGA, embedded systems, and creative technology.",
   },

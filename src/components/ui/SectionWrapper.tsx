@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { sectionReveal } from "@/lib/motion";
 
 type Props = {
   id: string;
@@ -13,6 +14,7 @@ type Props = {
 export default function SectionWrapper({ id, className = "", children, delay = 0 }: Props) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const reduceMotion = useReducedMotion();
 
   return (
     <section
@@ -21,9 +23,14 @@ export default function SectionWrapper({ id, className = "", children, delay = 0
       className={`section-padding px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto ${className}`}
     >
       <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay }}
+        initial={reduceMotion ? false : "hidden"}
+        animate={inView ? "visible" : "hidden"}
+        variants={
+          reduceMotion
+            ? { visible: { opacity: 1 }, hidden: { opacity: 1 } }
+            : sectionReveal
+        }
+        transition={{ delay }}
       >
         {children}
       </motion.div>
